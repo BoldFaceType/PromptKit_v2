@@ -105,3 +105,22 @@ Five PRs merged (#3–#7). DevOps Guide v2.0.7 → v2.1.2; sync fan-out 7 → 12
 1.  **No PR/CI trail for the `main` merge.** Repo convention is PR-based (per prior sessions' `quality_gate.yml`/`sync_constitution.yml` mentions), but this merge went straight to `main` with only local `make check` as a gate, since PR creation is blocked in this session. Should get a real PR (open/closed after the fact, or the next session's branch) if CI coverage on this diff matters.
 2.  **GitHub API non-functional this session (carried forward risk, now confirmed at the token level).** `gh auth status` reports the token invalid; every `gh`/REST/GraphQL call is refused regardless of read vs. write. Blocks PR creation, listing, and merging from any agent session until an org admin connects the Claude GitHub App. `git push`/`fetch` over HTTPS are unaffected (separate credential).
 3.  **`scripts/sync_agents.py` ruff debt untouched (8 × E501, line-too-long).** Pre-existing, not introduced this session, still failing `make check` on `main`.
+
+---
+*Updated via Session Shutdown Protocol.*
+
+## Session Shutdown - 2026-09-14
+
+Session split across two repos: landed the `BoldFaceType/mm` GGUF import hardening stack, then recorded the session's gotchas in the DevOps Guide. Note: `gh` worked normally this session (7 PRs created, listed, viewed) — the 2026-09-02 token-level GitHub API block is no longer observed.
+
+### Decisions Made
+1.  **mm GGUF hardening landed as 7 stacked PRs, not merged (#3–#9).** Fetched the handoff `mm-stack.bundle` into a fresh clone; verified every gate on Windows 11 / node 22.20 *before* pushing anything (syntax 16 files, unit 42/42, browser 14/14); pushed the 7 branches bottom-up and opened each PR against its parent so every diff carries one concern. User chose "push + open PRs, stop for review" — the merge decision is theirs. Reviewer warning surfaced in PR #4: a `Q4_K_M` file will list fine and mostly refuse to load — intended, not a regression.
+2.  **Two Windows harness defects fixed on `chore/verification-harness`; stack rebased before any push.** The ESM hook built the three.js stub path via `pathToFileURL(new URL(...).pathname)` → `C:\C:\...` ENOENT (3 of 6 test files unrunnable); and the npm script's single-quoted glob passed literally through cmd, so `node --test` matched 0 files and **exited 0** — a silent green gate. Both are one-liners on the harness branch; six child branches rebased on top (SHAs rewritten pre-push, so no force push ever needed).
+3.  **DevOps Guide v2.1.3: five session gotchas recorded under Known gotchas, each verified against the observed failure before writing.** `URL.pathname` is not a filesystem path on Windows; single-quoted npm-script globs match zero tests and exit 0 on cmd; an npx-cached package is not an importable library; playwright's missing-browser remedy satisfied by `PLAYWRIGHT_EXECUTABLE` (chromium-1228, zero downloads); stacked rebase dedup warnings are benign. CHANGELOG `[2.1.6]` — renumbered from `[2.1.5]` after a fetch-first push rejection and rebase conflict with the remote's 2026-09-02 entry.
+4.  **Playwright installed out-of-repo, per Rule 1.** `npm i playwright@1.63.0 --no-save --no-package-lock` into the parent handoff dir; ancestor `node_modules` resolution satisfied the runner's `createRequire("playwright")` while keeping all 7 branches byte-identical to the bundle. Reversal: delete that `node_modules`.
+5.  **DevOps Guide gotcha-regroup plan approved in principle, parked unexecuted.** Five topic categories chosen interactively; user deferred the run ("I'll decide whether to run it later"). Full plan parked in Claude memory (`promptkit_v2.md` → Parked Plans) and listed as debt below.
+
+### Technical Debt Added
+1.  **mm PRs #3–#9 open and unmerged; CI results unchecked at wrap-up.** `verify.yml` runs on every pushed branch (expected green — the author's tree passed the same gates). Merge bottom-up through the stack; order documented in PR #9.
+2.  **Parked: Known-gotchas regroup into 5 topics.** If executed: guide v2.1.4 (Supersedes 2.1.3), CHANGELOG `[2.1.7]`, sync + on-disk verification, commit `docs(devops-guide): regroup Known gotchas into five topics (v2.1.4)`, push. Plan text in Claude memory `promptkit_v2.md` → Parked Plans.
+3.  **Playwright lib/build version gap (1.63.0 vs chromium-1228).** Worked for all 14 browser gates but is not guaranteed; if browser gates flake on this machine, `npx playwright install chromium` or pin lib and build versions together.
