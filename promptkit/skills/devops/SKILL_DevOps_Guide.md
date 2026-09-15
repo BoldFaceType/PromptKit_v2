@@ -1,15 +1,16 @@
 # DevOps Guide — Install Ruleset
 
-**Version:** 2.1.2
-**Supersedes:** 2.1.1
+**Version:** 2.1.3
+**Supersedes:** 2.1.2
 **Canonical path:** `promptkit/skills/devops/SKILL_DevOps_Guide.md` (PromptKit_v2)
 **Platform:** Windows 11 + Ubuntu WSL2
 **Applies to:** every software install on this machine, present and future
 **Prerequisites:** the base toolchain in *Prerequisites Verification* below — run it first
-**Owner:** jtisby · **Last reviewed:** 2026-09-01 · **Review cadence:** quarterly
+**Owner:** jtisby · **Last reviewed:** 2026-09-14 · **Review cadence:** quarterly
 
 > **This file is the single source of truth.** Generated copies, all produced by
-> `python scripts/sync_agents.py` and carrying an AUTO-GENERATED header, live at:
+> `python scripts/sync_agents.py` — run from the PromptKit_v2 repo root, where the
+> script lives at `scripts/sync_agents.py` — and carrying an AUTO-GENERATED header, live at:
 > `C:\Dev\SKILL_DevOps_Guide.md`, `C:\Dev\projects\SKILL_DevOps_Guide.md`, and
 > `C:\Users\<you>\AGENTS.md` (the tool-agnostic home-root copy — no coding-agent tool
 > auto-scans this path yet, since no global `AGENTS.md` convention is ratified as of
@@ -374,6 +375,45 @@ documentation and the tool's actual behavior disagreed.
   pre-existing with real user data. Gate every bulk delete on a per-item assertion
   (creation date, expected contents) that *refuses* anything unexpected, rather than
   trusting a spot-check of a few.
+- **`URL.pathname` is not a filesystem path on Windows.** In an ESM resolve hook,
+  `pathToFileURL(new URL("./three-stub.mjs", import.meta.url).pathname)` produced
+  `open 'C:\C:\Dev\...'` → ENOENT: `.pathname` returns `/C:/Dev/...` (leading slash) on
+  Windows, and `pathToFileURL` reinterpreted it as a path on the current drive. Cost:
+  three of six Node test files could not run at all on Windows while the same harness
+  was green on its author's Linux box. **Rule: convert URLs to paths with
+  `fileURLToPath(...)` (or pass the URL's `.href` where a URL is expected) — never
+  `url.pathname`;** and before claiming "gates green" on cross-platform code, run the
+  gates on both platforms.
+- **Single quotes in npm scripts are literal on Windows cmd — and the failure is
+  silent.** `node --test 'tests/unit/*.test.mjs'` works on bash (quotes stripped, node
+  globs the pattern internally) but cmd passes the quotes through; the runner matched
+  **zero files** and **exited 0** (`# tests 0`, verified 2026-09-14). CI on ubuntu could
+  never catch it. A gate that ran no tests is not a passing gate — Rule 6's
+  "verification that cannot report failure" in its sharpest form yet. **Rule: quote
+  globs in npm scripts with double quotes only, and treat "0 tests collected" as red,
+  not green.**
+- **An npx-cached package is not an importable library.** `npx playwright --version`
+  installed playwright@1.63.0 into the npx cache, yet
+  `createRequire(import.meta.url)("playwright")` from the consuming project could not
+  resolve it — the npx cache is not on Node's module resolution path. Rule 1 satisfies
+  *command invocation* only. **Rule: a package that must be *imported* needs a real
+  `node_modules` on the resolution path — project-local, or an ancestor directory when
+  the repo must stay dependency-free (`npm i --no-save` up-tree keeps the deliverable
+  byte-identical).**
+- **A library's missing-browser remedy may be a download the machine does not need.**
+  playwright@1.63.0 demanded `chromium_headless_shell-1243` and pointed at
+  `npx playwright install`, while `%LOCALAPPDATA%\ms-playwright` already held chromium
+  builds 1187/1208/1228; the driving script's `PLAYWRIGHT_EXECUTABLE` override ran all
+  14 browser gates against chromium-1228 with zero downloads. **Rule: before
+  downloading browsers, list `%LOCALAPPDATA%\ms-playwright` and check whether the
+  consuming script honors `PLAYWRIGHT_EXECUTABLE` (or equivalent); a lib/build version
+  gap (1.63 vs 1228) worked for CDP-level gates but is not a guarantee — pin both when
+  reproducibility matters.**
+- **Stacked rebase dedup warnings read like damage but are normal.** Rebasing six child
+  branches onto a fixed base printed `warning: skipped previously applied commit` for
+  every upstream commit (git's patch-id deduplication) while landing a clean linear
+  topology. **Rule: after a stacked rebase, trust `git log --graph`, not the warning
+  text.**
 
 ---
 

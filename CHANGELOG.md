@@ -1,5 +1,29 @@
 # Changelog
 
+## [2.1.6] - 2026-09-14
+
+### Skills
+* **DevOps Guide v2.1.3 — five new "Known gotchas" earned in the `BoldFaceType/mm`
+  GGUF-hardening landing session.** Each verified against the actual failure, not
+  recalled:
+  * **`URL.pathname` is not a filesystem path on Windows.** An ESM hook's
+    `pathToFileURL(new URL(...).pathname)` produced `C:\C:\Dev\...` → ENOENT; three of
+    six test files could not run on Windows while green on the author's Linux box.
+    Use `fileURLToPath(...)` / `.href`, never `.pathname`.
+  * **Single quotes in npm scripts are literal on cmd — and the failure is silent.**
+    `node --test 'glob'` matched zero files and **exited 0** (verified). A gate that
+    ran no tests is not a passing gate; double quotes only, and "0 tests collected"
+    is red.
+  * **An npx-cached package is not an importable library.** `npx playwright
+    --version` did not make `createRequire(...)("playwright")` resolvable; imported
+    packages need a real `node_modules` on the resolution path (an ancestor dir with
+    `--no-save` keeps the repo dependency-free).
+  * **A library's missing-browser remedy may be an unneeded download.** playwright
+    1.63 demanded chromium 1243 while the machine held 1187/1208/1228;
+    `PLAYWRIGHT_EXECUTABLE` ran all browser gates against the existing build.
+  * **Stacked rebase dedup warnings read like damage but are normal** — after a
+    stacked rebase, trust `git log --graph`, not the warning text.
+
 ## [2.1.5] - 2026-09-02
 
 ### Governance
