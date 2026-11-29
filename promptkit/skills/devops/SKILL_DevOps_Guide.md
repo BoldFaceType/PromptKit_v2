@@ -1,12 +1,12 @@
 # DevOps Guide — Install Ruleset
 
-**Version:** 2.1.3
-**Supersedes:** 2.1.2
+**Version:** 2.2.0
+**Supersedes:** 2.1.3
 **Canonical path:** `promptkit/skills/devops/SKILL_DevOps_Guide.md` (PromptKit_v2)
 **Platform:** Windows 11 + Ubuntu WSL2
 **Applies to:** every software install on this machine, present and future
 **Prerequisites:** the base toolchain in *Prerequisites Verification* below — run it first
-**Owner:** jtisby · **Last reviewed:** 2026-09-14 · **Review cadence:** quarterly
+**Owner:** jtisby · **Last reviewed:** 2026-11-06 · **Review cadence:** quarterly
 
 > **This file is the single source of truth.** Generated copies, all produced by
 > `python scripts/sync_agents.py` — run from the PromptKit_v2 repo root, where the
@@ -33,7 +33,10 @@
 - **VCR (Value-Complexity Ratio):** High value, minimal complexity.
 - **KISS:** The simplest solution is the default.
 - **Zero Global Installs:** No `npm install -g`. No machine-wide mutation when a
-  user-space option exists.
+  user-space option exists. **Exactly three named exceptions, and no others:** Prime
+  Agent (Rule 1A), **ChatGPT Desktop**, and **Claude Desktop**. The two desktop apps
+  install and update through their own vendor installer and auto-updater as shipped.
+  Nothing else qualifies by analogy; any further exception is a guide amendment.
 
 ### Rule 1 — Node.js CLI tools run via `npx` (no global install)
 Any Node.js command-line tool is run on-demand with `npx`; it is **never** installed
@@ -70,7 +73,9 @@ through native Windows, PowerShell, or `npx`.
 - Update with `prime-agent update` from Ubuntu. Do not maintain a native-Windows wrapper
   or parallel installation.
 
-**This is the only sanctioned exception to Zero Global Installs.** It is scoped to an
+**This is the only sanctioned exception to the `npm install -g` ban (Rule 1).** The only
+other exceptions to Zero Global Installs are the ChatGPT Desktop and Claude Desktop
+apps (Core Principles); neither is an npm package. It is scoped to an
 isolated, per-user WSL2 runtime with no `sudo`. Do not confuse it with the shim pattern
 in Section 2 — a shim is **not** an exception to Rule 1; it is a Rule 1-compliant
 workaround for tools whose own scripts shell out to a literal binary name. If a future
@@ -175,17 +180,57 @@ Before installing, know how to remove it. Record the reversal alongside the inst
 | Shim (Rule 4) | Delete the file from `_bin` |
 | `$PROFILE` alias (Rule 5) | Remove the function; `. $PROFILE` |
 | `mise use --global` | `mise unuse <tool>@<ver>` |
+| `uv python install <ver>` (Rule 10) | `uv python uninstall <ver>` |
+| `uv python install --default` shims (Rule 10) | Delete `python` / `python3` from `~/.local/bin` (not the interpreter) |
 
 An install with no known reversal is not approved. This is what keeps Rule of One
 enforceable — you cannot retire an overlapping tool you don't know how to remove.
+
+### Rule 10 — uv owns Python (interpreters, environments, scripts)
+Python is provisioned and run by **uv and nothing else**. mise does not manage Python
+(Rule of One), and no system, Microsoft Store, or winget Python is installed. Marimo is
+built on this (uv is its default sandbox manager) and the Prime Agent installer follows
+it (it bootstraps uv and a uv-managed Python; it requires no system `python3`).
+
+- **Interpreters:** `uv python install 3.13`. On Windows, `UV_PYTHON_INSTALL_DIR` is
+  `C:\Dev\_python`. In WSL/Linux leave it **unset** — the Prime Agent installer clears
+  it and uses uv's default dir.
+- **Projects:** each project under `C:\Dev\projects\<name>` owns its `.venv`,
+  `pyproject.toml`, `uv.lock` and `.python-version`; use `uv sync` / `uv add` /
+  `uv run`. **No shared venv at `C:\Dev\projects`** — uv discovers environments by
+  walking up the tree, so a parent venv silently couples unrelated projects.
+- **Single files and Marimo notebooks:** declare dependencies as PEP 723 inline
+  metadata, then `uv run script.py` or `uvx marimo edit --sandbox notebook.py`. Plain
+  `python notebook.py` does **not** install the inline dependencies. A scratch folder of
+  such self-contained files is the sanctioned "general workspace".
+- **Name shims:** tools that hard-code `python3` / `python` (hook scripts, shebangs,
+  build tooling) get uv's shims via `uv python install 3.13 --default`, which writes
+  `python` and `python3` to `~/.local/bin`. That directory **must precede**
+  `%LOCALAPPDATA%\Microsoft\WindowsApps` on PATH. Like the Rule 4 shim, this is
+  Rule 8-compliant, not an exception to it. `--default` is experimental in uv 0.9.x:
+  pin the uv version.
+- **The Windows Store stub is removed, not tolerated.** Turn off the `python.exe` /
+  `python3.exe` App execution aliases (Settings → Apps → Advanced app settings), or
+  delete the alias files. A `python3` that resolves under `WindowsApps` fails Rule 7.
+- **Linux/WSL:** never remove or replace `/usr/bin/python3` — OS packages depend on it.
+  uv's shims shadow it earlier in PATH.
+- **Prime Agent (Rule 1A):** its installer brings its own uv (`~/.local/bin`) and a
+  uv-managed Python 3.11 inside WSL. That is consistent with this rule, not an exception
+  to it; do not build a parallel interpreter beside it.
+- **Other machines:** bootstrap = install uv in user space (Rule 2), `uv python install
+  3.13 --default`, then verify (Rule 6). Commit `.python-version` and `uv.lock`. Never
+  share an interpreter directory across machines or operating systems; each machine
+  installs its own and the lockfile reproduces the environment.
+- **Verify:** `python3 --version`, and `(Get-Command python3).Source` is not under
+  `WindowsApps` (the prerequisites check below enforces it).
 
 ### Package Management Responsibilities
 Each tool owns ONE job — no overlap:
 
 | Tool | Purpose | Use When |
 |---|---|---|
-| **mise** | Runtime version management | Different Node/Python versions per project |
-| **uv** | Python packages + venvs | Installing Python packages |
+| **mise** | Non-Python runtime management (Node, bun) | Different Node versions per project |
+| **uv** | Python interpreters, packages + venvs | Installing Python or Python packages (Rule 10) |
 | **uvx** | Ephemeral Python CLI execution | Running a Python CLI tool (Rule 8) |
 | **pnpm** | Node.js project dependencies | Adding packages to a project |
 | **npx** | Ephemeral Node CLI execution | Running a Node CLI tool (Rule 1) |
@@ -216,8 +261,30 @@ function Test-Dir {
     }
 }
 
+function Test-Python {
+    # Get-Command succeeds on the Microsoft Store stub, so check the path and the run.
+    $cmd = Get-Command python3 -ErrorAction SilentlyContinue
+    if (-not $cmd) {
+        Write-Host "  FAIL  python3  not on PATH (Rule 10)" -ForegroundColor Red
+        $script:failed += 'python3'; return
+    }
+    if ($cmd.Source -match 'WindowsApps') {
+        Write-Host ("  FAIL  python3  is the Store stub: {0} (Rule 10)" -f $cmd.Source) -ForegroundColor Red
+        $script:failed += 'python3'; return
+    }
+    $out  = & python3 --version 2>&1      # capture fully: -First 1 would break $LASTEXITCODE
+    $code = $LASTEXITCODE
+    $ver  = $out | Select-Object -First 1
+    if ($code -ne 0) {
+        Write-Host ("  FAIL  python3  does not run: {0}" -f $ver) -ForegroundColor Red
+        $script:failed += 'python3'; return
+    }
+    Write-Host ("  PASS  python3  {0}" -f $ver) -ForegroundColor Green
+}
+
 Write-Host "`n=== DevOps Environment Check ===" -ForegroundColor Cyan
 'uv','mise','node','npm','pnpm','git','docker' | ForEach-Object { Test-Tool $_ }
+Test-Python
 
 Write-Host "`n=== Directory Structure ===" -ForegroundColor Cyan
 'C:\Dev\projects','C:\Dev\_bin','C:\Dev\_templates','C:\Dev\_cache' |
@@ -358,6 +425,12 @@ documentation and the tool's actual behavior disagreed.
   `copy → Codex` while writing **nothing** to `~/.codex/skills/` — it had written only to
   a shared store. This is Rule 6 in its sharpest form: **verify the destination on disk,
   never the installer's summary.** `ls` the target path.
+- **`Get-Command python3` succeeds on the Microsoft Store stub, and the stub cannot
+  run.** On this machine `python3` resolved to `WindowsApps\python3.exe`, which prints
+  "Python was not found" — so every tool that shells out to `python3` (hookify's hooks
+  among them) failed while the command looked present on PATH. **Rule: verify a Python
+  by running it, and by checking its path is not under `WindowsApps`** (Rule 10; the
+  prerequisites check now does both).
 - **Agent skill/instruction roots differ per tool, and some read several.** Verified
   2026-09-01: Claude Code → `~/.claude/skills/`; Codex → `~/.codex/skills/` only
   (`$CODEX_HOME/skills`; its `.agents/skills` lookup is *repository*-level, not global);

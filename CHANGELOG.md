@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.1.7] - 2026-11-06
+
+### Skills
+* **DevOps Guide v2.2.0 — new Rule 10: uv owns Python.** Interpreters, environments
+  and scripts are provisioned by uv only; mise is narrowed to non-Python runtimes in
+  the responsibilities table (it overlapped uv). Grounded in Marimo (uv is the default
+  sandbox manager; PEP 723 inline metadata) and the Prime Agent installer (bootstraps
+  its own uv and a managed Python 3.11, no system `python3`). Covers the per-project
+  `.venv` layout (no shared venv at `C:\Dev\projects`), `python` / `python3` name shims
+  via `uv python install --default` (experimental in uv 0.9.x), removal of the Microsoft
+  Store stub, Linux/WSL `/usr/bin/python3` left alone, and a multi-machine bootstrap.
+  Rule 9 gains two uv reversal rows; the prerequisites script gains `Test-Python`, which
+  fails on a missing, stubbed or non-running `python3`.
+* **New known gotcha:** `Get-Command python3` succeeds on the Store stub, which cannot
+  run — hookify's hooks failed silently on it.
+* **Zero Global Installs now names its exceptions:** Prime Agent (Rule 1A), ChatGPT
+  Desktop and Claude Desktop — exactly three, no others. Rule 1A's "only sanctioned
+  exception" is narrowed to the `npm install -g` ban, since the two desktop apps are
+  not npm packages.
+
 ## [2.1.6] - 2026-09-14
 
 ### Skills
