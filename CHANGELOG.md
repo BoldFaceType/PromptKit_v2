@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.1.9] - 2026-11-29
+
+### Tooling
+* **`scripts/sync_agents.py` no longer churns line endings.** It wrote targets in text
+  mode, which produces CRLF on Windows, and its dry run read targets with universal
+  newlines, so CRLF drift reported "unchanged". It now writes with `newline="\n"` and
+  compares raw bytes, so a CRLF copy shows as `WOULD CHANGE` and the next sync
+  normalizes it. With `core.autocrlf=input` this clears the recurring five-file
+  "modified" noise on the generated Constitution copies. Verified: all 12 targets have
+  zero CR bytes and a second dry run reports no changes.
+
 ## [2.1.8] - 2026-11-17
 
 ### Skills

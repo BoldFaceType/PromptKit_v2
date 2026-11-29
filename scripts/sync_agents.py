@@ -144,15 +144,17 @@ def sync(dry_run=False):
             if dry_run:
                 current = None
                 if os.path.exists(target_path):
-                    with open(target_path, encoding="utf-8") as f:
-                        current = f.read()
+                    with open(target_path, encoding="utf-8", newline="") as f:
+                        current = f.read()  # newline="": see raw bytes, so CRLF drift shows as a change
                 state = "unchanged" if current == payload else "WOULD CHANGE"
                 print(f"🔍 {state:<12} {target_path}")
                 written += 1
                 continue
 
             try:
-                with open(target_path, "w", encoding="utf-8") as f:
+                # newline="\n": text mode would write CRLF on Windows, churning git
+                # (core.autocrlf=input) on every generated copy.
+                with open(target_path, "w", encoding="utf-8", newline="\n") as f:
                     f.write(payload)
                 print(f"✅ Injected -> {target_path}")
                 written += 1
