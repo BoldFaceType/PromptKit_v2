@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.1.8] - 2026-11-17
+
+### Skills
+* **DevOps Guide v2.2.1 — new Windows `bash` gotcha and a matching troubleshooting entry.**
+  Verified on this machine: `(Get-Command bash).Source` returns `C:\WINDOWS\system32\bash.exe`
+  (WSL), `C:\Program Files\Git\bin` is **not on the Windows PATH at all**, and WSL cannot
+  read a `C:/Users/...` path. A skill declaring `Bash(bash **/scripts/*.sh *)` therefore
+  hands WSL a Windows path and gets "No such file or directory" for a file that plainly
+  exists; the tell is a mangled `C:Usersjerem...` path in the error. Records the
+  2026-11-17 decision to **leave PATH order alone** — reordering Git's `bin` ahead of
+  `system32` would change `bash` machine-wide for every tool that resolves it — and to
+  invoke those scripts through the explicit Git Bash interpreter instead. The risk is
+  worded as tools that call a bare `bash` expecting a Linux userland, not Docker Desktop
+  (its engine starts via its own service and `wsl.exe`, never resolving `bash` from PATH).
+  Version 2.2.1, Supersedes 2.2.0, reviewed 2026-11-17.
+
 ## [2.1.7] - 2026-11-06
 
 ### Skills

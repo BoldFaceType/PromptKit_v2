@@ -1,12 +1,12 @@
 # DevOps Guide — Install Ruleset
 
-**Version:** 2.2.0
-**Supersedes:** 2.1.3
+**Version:** 2.2.1
+**Supersedes:** 2.2.0
 **Canonical path:** `promptkit/skills/devops/SKILL_DevOps_Guide.md` (PromptKit_v2)
 **Platform:** Windows 11 + Ubuntu WSL2
 **Applies to:** every software install on this machine, present and future
 **Prerequisites:** the base toolchain in *Prerequisites Verification* below — run it first
-**Owner:** jtisby · **Last reviewed:** 2026-11-06 · **Review cadence:** quarterly
+**Owner:** jtisby · **Last reviewed:** 2026-11-17 · **Review cadence:** quarterly
 
 > **This file is the single source of truth.** Generated copies, all produced by
 > `python scripts/sync_agents.py` — run from the PromptKit_v2 repo root, where the
@@ -402,6 +402,9 @@ enable **Docker MCP Toolkit** → Apply & Restart. Connect a client with
 - **A shim works in one shell but not another:** PATH is not inherited uniformly by
   spawned/non-interactive shells. Confirm with `command -v <name>` *inside the failing
   context*, not your interactive prompt.
+- **A bash script runs fine by hand but fails inside a tool:** `bash` may be resolving to
+  WSL (`C:\WINDOWS\system32\bash.exe`), which cannot read a `C:\...` path. Check
+  `(Get-Command bash).Source` first, then see the matching gotcha below.
 - **npx is slow on first run:** expected — Rule 1 caches on first use.
 - **A tool's version changed unexpectedly:** unpinned `npx`/`uvx` re-resolved `latest`.
   Pin it (Rule 1 / Rule 8).
@@ -487,6 +490,24 @@ documentation and the tool's actual behavior disagreed.
   every upstream commit (git's patch-id deduplication) while landing a clean linear
   topology. **Rule: after a stacked rebase, trust `git log --graph`, not the warning
   text.**
+- **On Windows, `bash` means WSL unless Git's `bin` precedes `system32` — and WSL cannot
+  read `C:\` paths.** Verified 2026-11-17: `(Get-Command bash).Source` returned
+  `C:\WINDOWS\system32\bash.exe`, and `C:\Program Files\Git\bin` was **not on the Windows
+  PATH at all** (`system32` was entry 3, `_bin` entry 23). A skill whose `allowed-tools`
+  declares `Bash(bash **/scripts/*.sh *)` therefore hands WSL a Windows path, and WSL
+  answers `No such file or directory` for a file that plainly exists. The tell is the
+  mangled path in the error (`C:Usersjerem...`): unquoted backslashes were eaten before
+  bash ever ran. Git Bash, once `jq`/`curl` were on *its* PATH, ran the same scripts
+  correctly.
+  **Decision (2026-11-17): leave PATH order alone.** Putting Git's `bin` ahead of
+  `system32` is machine-wide, and any tool that calls a bare `bash` expecting a Linux
+  userland (WSL scripts, other tools that shell out to `bash`) would silently start
+  receiving Git Bash instead. Docker Desktop itself is not the exposure: its engine starts
+  through its own service and `wsl.exe` and never resolves `bash` from PATH. Invoke the
+  scripts through the explicit Git Bash path (`C:\Program Files\Git\bin\bash.exe`) instead.
+  **Rule: check which `bash` you actually have before trusting a Bash-based tool; prefer an
+  explicit interpreter path over reordering PATH; never reorder PATH machine-wide just to
+  make one skill read more naturally.**
 
 ---
 
