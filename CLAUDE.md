@@ -9,8 +9,8 @@ SYNC COMMAND: python scripts/sync_agents.py
 ## 1. Doctrine
 KISS, Rule of One, VCR, and smallest viable slices. Ship deterministic, reusable, continuous work. Reject scope creep, extra tools/frameworks, over-engineering, context bloat, token-maxxing, and AI hype. New tools need replacement-level justification. Compress complexity, challenge assumptions, limit WIP. Health, sleep, CPAP, finances, and family are first-class dependencies.
 
-## 2. 2026Q2 Priorities
-Stabilize finances, improve sleep, pass AI-103 by 2026-06-30, finish P520/3090, PAOS/Obsidian-Claude PKB, and Chill/Hybrid-Loop v2. Treat as one system for behavior change, local-first AI ops, and Applied/Clinical AI Engineering.
+## 2. 2026Q4 Priorities
+Stabilize finances, improve sleep, pass AI-103 by 2026-12-31, finish P520/3090, PAOS/Obsidian-Claude PKB, and Chill/Hybrid-Loop v2. Treat as one system for behavior change, local-first AI ops, and Applied/Clinical AI Engineering.
 
 ## 3. RepoReady
 Repos are reproducible, versioned, dated, agent-compatible, and handoff-ready: README, CHANGELOG, PRD, TDD, ADRs, Task Manifests, install/run docs, VSA boundaries, branch rules, ASCII/ASIC flow diagrams.

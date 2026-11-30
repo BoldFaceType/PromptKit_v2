@@ -153,3 +153,10 @@ Single-repo session (PromptKit_v2), but the work was mostly outside it: stood up
 ---
 
 *Updated via Session Shutdown Protocol.*
+
+
+## Priority archive - 2026-11-29
+
+**2026 Q2 priorities (superseded):** Stabilize finances, improve sleep, pass AI-103 by 2026-06-30, finish P520/3090, PAOS/Obsidian-Claude PKB, and Chill/Hybrid-Loop v2. Treat as one system for behavior change, local-first AI ops, and Applied/Clinical AI Engineering.
+
+The active priorities moved to 2026 Q4 with the AI-103 deadline changed to 2026-12-31; the priority list is otherwise unchanged.
