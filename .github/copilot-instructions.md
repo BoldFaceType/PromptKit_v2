@@ -42,6 +42,7 @@ Structure of Arrays (SoA) is mandatory in Tier 1 hot paths, but the mandate is d
 
 ## 10. GitHub Operations
 For any GitHub operation, always use the authenticated `gh` CLI first.
+FYI: `gh` is logged in via Windows Credential Manager (keyring) and wired to git (`gh auth setup-git`); never paste or persist tokens — scripts fetch one at runtime with `$env:GH_TOKEN = gh auth token` (DevOps Guide Rule 11).
 
 ## 11. Documentation Verification
 Always check the Context7 tool against assumptions first, when available.

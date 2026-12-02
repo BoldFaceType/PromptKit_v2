@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.2.0] - 2026-12-01
+
+### Skills
+* **DevOps Guide v2.3.0 - Rule 11: credentials come from the keyring, never the prompt.**
+  Triggered by a GitHub PAT pasted at a PowerShell prompt. Codifies the verified setup:
+  `gh` logged in via Windows Credential Manager, `gh auth setup-git` as git's credential
+  helper, runtime-only `$env:GH_TOKEN = gh auth token` for scripts, and revoke-then-purge
+  for leaked tokens.
+
+### Constitution
+* **AGENTS.md §10 - one-line credential FYI** pointing to DevOps Guide Rule 11.
+
 ## [2.1.9] - 2026-11-29
 
 ### Tooling

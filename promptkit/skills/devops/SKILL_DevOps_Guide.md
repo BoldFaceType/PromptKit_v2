@@ -1,7 +1,7 @@
 # DevOps Guide — Install Ruleset
 
-**Version:** 2.2.1
-**Supersedes:** 2.2.0
+**Version:** 2.3.0
+**Supersedes:** 2.2.1
 **Canonical path:** `promptkit/skills/devops/SKILL_DevOps_Guide.md` (PromptKit_v2)
 **Platform:** Windows 11 + Ubuntu WSL2
 **Applies to:** every software install on this machine, present and future
@@ -223,6 +223,19 @@ it (it bootstraps uv and a uv-managed Python; it requires no system `python3`).
   installs its own and the lockfile reproduces the environment.
 - **Verify:** `python3 --version`, and `(Get-Command python3).Source` is not under
   `WindowsApps` (the prerequisites check below enforces it).
+
+### Rule 11 — Credentials come from the keyring, never the prompt
+Tokens are never pasted at a shell prompt, committed, or persisted as plain-text
+environment variables. A pasted token lands in PSReadLine history and terminal scrollback.
+
+- **GitHub:** `gh auth login` stores an OAuth token in Windows Credential Manager.
+  `gh auth setup-git` makes git use it for `push` / `pull`. No PAT is needed.
+- **Scripts:** fetch at runtime, scoped to the process: `$env:GH_TOKEN = gh auth token`.
+  Never `setx` a token or write it to `$PROFILE`.
+- **Leaked token:** revoke it at the issuer first, then purge it from
+  `(Get-PSReadLineOption).HistorySavePath`.
+- **Verify:** `gh auth status` shows `(keyring)`; `$env:GH_TOKEN` and
+  `$env:GITHUB_TOKEN` are unset at the User scope.
 
 ### Package Management Responsibilities
 Each tool owns ONE job — no overlap:
