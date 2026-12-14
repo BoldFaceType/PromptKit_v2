@@ -17,6 +17,7 @@ Marimo, Claude Code, Codex, LM Studio/Ollama, GitHub, Linear, Google Workspace, 
 * Profiling: [Manual](promptkit/skills/performance/SKILL_Profiling.md)
 * Git Board: [Manual](promptkit/skills/governance/SKILL_GitBoard.md)
 * DevOps: [Guide](promptkit/skills/devops/SKILL_DevOps_Guide.md)
+* Knowledge and handoffs: [Skill](promptkit/skills/knowledge/SKILL.md)
 
 - Before any software installation, read `C:\Dev\SKILL_DevOps_Guide.md` completely and follow Section 1.
 
