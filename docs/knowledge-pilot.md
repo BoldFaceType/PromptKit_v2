@@ -62,3 +62,7 @@ The default 6000-byte cap is a deterministic size limit, NOT a 1500-token guaran
 - [ ] Review private-data handling and approve the draft PR before merging.
 
 Weakest assumption: agents accurately maintain source-linked wiki knowledge. Human review and independent verification remain mandatory. Local session testing and live Linear pickup are not proven by unit tests.
+
+## Evidence — 2026-12-14
+
+Four focused unittest cases passed under Python 3.13.5 in an isolated environment. The test and compiler blobs matched the feature branch. A synthetic Git repo passed status, lint and two identical card runs; dirty worktree and altered source were rejected. Full repository quality gates, Windows/WSL sync, actual token counts, live Linear integration and three-agent Orca pickup remain UNVERIFIED. No release or merge authorized by this evidence alone.
