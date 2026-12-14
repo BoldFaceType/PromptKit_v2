@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased] - 2026-12-14
+
+* Knowledge pilot v0.1.0: OKF example wiki, lifecycle skill, local read-only context compiler, and focused tests. Existing sync and GitBoard remain authoritative. Live three-agent Orca/Linear validation is pending.
+
 ## [2.2.0] - 2026-12-01
 
 ### Skills
