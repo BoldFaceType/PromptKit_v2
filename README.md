@@ -74,3 +74,7 @@ We do not optimize by adding code. We optimize by removing barriers.
 *   **Forbidden in Tier 1 Loops:** class, `__init__`, try/except, logging, I/O.
 *   **Mandatory:** Structure of Arrays (SoA).
 *   **Exception:** If a benchmark proves SoA runs slower than the OOP baseline for a given hot path, the SoA mandate is waived for that path — keep the faster implementation. Measured performance overrides the pattern.
+
+## Local project knowledge pilot (v0.1.0)
+
+Use the [knowledge lifecycle skill](promptkit/skills/knowledge/SKILL.md) and [pilot setup, task manifest and gates](docs/knowledge-pilot.md). The [example OKF wiki](wiki/index.md) is synthetic. Keep actual task data outside this public repo. The existing sync script remains unchanged. Context cards are selected and printed by `scripts/context.py`; they are not copied into global prompts.
