@@ -117,7 +117,9 @@ def main():
         card = build_card(task, observed, sections, args.max_bytes)
         print(card if args.command == "card" else "PASS: selected sources and state")
         return 0
-    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
+    except (
+        OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError,
+    ) as exc:
         print("BLOCKED: " + str(exc), file=sys.stderr)
         return 1
 
